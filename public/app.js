@@ -87,7 +87,9 @@
         $("decades").appendChild(b);
       })
     )
-    .catch(() => toast("Couldn't load the song catalog. Refresh to try again."));
+    .catch(() =>
+      toast("Couldn't load the song catalog. Refresh to try again.")
+    );
   $("show-setup").onclick = () => {
     document.body.classList.add("is-host");
     screen("setup");

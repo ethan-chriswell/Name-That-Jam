@@ -7,13 +7,22 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const Database = require("better-sqlite3");
-const { root, loadCatalog, validateCatalog, entries } = require("./lib/catalog");
+const {
+  root,
+  loadCatalog,
+  validateCatalog,
+  entries
+} = require("./lib/catalog");
 
-const databasePath = path.resolve(process.argv[2] || path.join(root, "data", "songs.db"));
+const databasePath = path.resolve(
+  process.argv[2] || path.join(root, "data", "songs.db")
+);
 const catalog = loadCatalog();
 const problems = validateCatalog(catalog);
 if (problems.length) {
-  console.error(`data/songs.json has ${problems.length} problem(s):\n  ${problems.join("\n  ")}`);
+  console.error(
+    `data/songs.json has ${problems.length} problem(s):\n  ${problems.join("\n  ")}`
+  );
   process.exit(1);
 }
 
@@ -41,12 +50,24 @@ const insert = database.prepare(`
 `);
 database.transaction(() => {
   for (const { decade, song } of entries(catalog)) {
-    insert.run({ decade, title: song.title, artist: song.artist, videoId: song.videoId,
-      releaseYear: song.releaseYear ?? null, difficulty: song.difficulty, startSeconds: song.startSeconds ?? null });
+    insert.run({
+      decade,
+      title: song.title,
+      artist: song.artist,
+      videoId: song.videoId,
+      releaseYear: song.releaseYear ?? null,
+      difficulty: song.difficulty,
+      startSeconds: song.startSeconds ?? null
+    });
   }
 })();
-const { count, years } = database.prepare("SELECT COUNT(*) AS count, COUNT(release_year) AS years FROM songs").get();
+const { count, years } = database
+  .prepare("SELECT COUNT(*) AS count, COUNT(release_year) AS years FROM songs")
+  .get();
 database.close();
 fs.renameSync(temporaryPath, databasePath);
-for (const suffix of ["-wal", "-shm"]) fs.rmSync(`${databasePath}${suffix}`, { force: true });
-console.log(`Built ${path.relative(root, databasePath)} with ${count} songs (${years} with release years).`);
+for (const suffix of ["-wal", "-shm"])
+  fs.rmSync(`${databasePath}${suffix}`, { force: true });
+console.log(
+  `Built ${path.relative(root, databasePath)} with ${count} songs (${years} with release years).`
+);
