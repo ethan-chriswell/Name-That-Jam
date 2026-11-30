@@ -13,7 +13,15 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const {
-  DIFFICULTIES, loadCatalog, saveCatalog, validateCatalog, entries, decadeOf, songKey, checkEmbed, findVideo
+  DIFFICULTIES,
+  loadCatalog,
+  saveCatalog,
+  validateCatalog,
+  entries,
+  decadeOf,
+  songKey,
+  checkEmbed,
+  findVideo
 } = require("./lib/catalog");
 
 const batchPath = process.argv[2];
@@ -29,34 +37,71 @@ if (!Array.isArray(batch)) {
 
 (async () => {
   const catalog = loadCatalog();
-  const keys = new Set(entries(catalog).map(({ song }) => songKey(song.title, song.artist)));
+  const keys = new Set(
+    entries(catalog).map(({ song }) => songKey(song.title, song.artist))
+  );
   const videoIds = new Set(entries(catalog).map(({ song }) => song.videoId));
   const failures = [];
   let added = 0;
   for (const item of batch) {
     const label = `${item.artist} — ${item.title}`;
-    if (!item.title || !item.artist) { failures.push(`${label}: title and artist are required`); continue; }
-    if (keys.has(songKey(item.title, item.artist))) { console.log(`skip     ${label} (already in catalog)`); continue; }
-    const decade = item.decade || (Number.isInteger(item.releaseYear) ? decadeOf(item.releaseYear) : null);
-    if (!decade) { failures.push(`${label}: needs releaseYear or decade`); continue; }
+    if (!item.title || !item.artist) {
+      failures.push(`${label}: title and artist are required`);
+      continue;
+    }
+    if (keys.has(songKey(item.title, item.artist))) {
+      console.log(`skip     ${label} (already in catalog)`);
+      continue;
+    }
+    const decade =
+      item.decade ||
+      (Number.isInteger(item.releaseYear) ? decadeOf(item.releaseYear) : null);
+    if (!decade) {
+      failures.push(`${label}: needs releaseYear or decade`);
+      continue;
+    }
     const difficulty = item.difficulty || "normal";
-    if (!DIFFICULTIES.includes(difficulty)) { failures.push(`${label}: difficulty must be ${DIFFICULTIES.join("/")}`); continue; }
+    if (!DIFFICULTIES.includes(difficulty)) {
+      failures.push(`${label}: difficulty must be ${DIFFICULTIES.join("/")}`);
+      continue;
+    }
     let videoId = item.videoId;
     if (videoId) {
       const status = await checkEmbed(videoId);
-      if (status !== "ok" && status !== "unknown") { failures.push(`${label}: video ${videoId} is ${status}`); continue; }
+      if (status !== "ok" && status !== "unknown") {
+        failures.push(`${label}: video ${videoId} is ${status}`);
+        continue;
+      }
     } else {
       try {
-        videoId = (await findVideo(item.title, item.artist, { exclude: videoIds }))?.videoId;
+        videoId = (
+          await findVideo(item.title, item.artist, { exclude: videoIds })
+        )?.videoId;
       } catch (error) {
         failures.push(`${label}: ${error.message}`);
         continue;
       }
-      if (!videoId) { failures.push(`${label}: no embeddable YouTube upload found; add a videoId by hand`); continue; }
+      if (!videoId) {
+        failures.push(
+          `${label}: no embeddable YouTube upload found; add a videoId by hand`
+        );
+        continue;
+      }
     }
-    if (videoIds.has(videoId)) { failures.push(`${label}: video ${videoId} is already used by another song`); continue; }
-    const song = { title: item.title, artist: item.artist, videoId, releaseYear: item.releaseYear, difficulty,
-      startSeconds: item.startSeconds };
+    if (videoIds.has(videoId)) {
+      failures.push(
+        `${label}: video ${videoId} is already used by another song`
+      );
+      continue;
+    }
+    const song = {
+      title: item.title,
+      artist: item.artist,
+      videoId,
+      releaseYear: item.releaseYear,
+      difficulty,
+      startSeconds: item.startSeconds
+    };
     (catalog[decade] ||= []).push(song);
     const problems = validateCatalog(catalog);
     if (problems.length) {
@@ -70,9 +115,13 @@ if (!Array.isArray(batch)) {
     added += 1;
     console.log(`added    ${decade} ${label} (${videoId})`);
   }
-  console.log(`\nAdded ${added} song(s). Run npm run db:build to update the database.`);
+  console.log(
+    `\nAdded ${added} song(s). Run npm run db:build to update the database.`
+  );
   if (failures.length) {
-    console.error(`\n${failures.length} song(s) not added:\n  ${failures.join("\n  ")}`);
+    console.error(
+      `\n${failures.length} song(s) not added:\n  ${failures.join("\n  ")}`
+    );
     process.exitCode = 1;
   }
 })();
