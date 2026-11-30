@@ -5,6 +5,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 make g+
   && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
 RUN npm ci --omit=dev
+# The song database is generated from data/songs.json, not committed.
+COPY scripts/build-database.js ./scripts/
+COPY scripts/lib ./scripts/lib
+COPY data/songs.json ./data/
+RUN node scripts/build-database.js
 
 FROM node:24-bookworm-slim
 
@@ -12,7 +17,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY package*.json ./
 COPY server.js database.js ./
-COPY data ./data
+COPY --from=deps /app/data/songs.db ./data/songs.db
 COPY public ./public
 
 USER node

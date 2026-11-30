@@ -1,0 +1,11 @@
+---
+description: Formatting standards for the Name That Jam repository
+alwaysApply: true
+---
+
+# Formatting
+
+- Use the repository's pinned Prettier version and shared configuration. JavaScript uses two-space indentation, double quotes, semicolons, and no trailing commas.
+- For focused changes, format the files you edited with `npm exec -- prettier --write server.js test/server.test.js`, substituting your file paths.
+- Use `npm run format:check` to verify repository formatting. Use `npm run format` for a repository-wide formatting pass.
+- Leave catalog data, SQLite files, and the npm lockfile to the tools that manage them. See `.prettierignore` for the complete exclusion list.

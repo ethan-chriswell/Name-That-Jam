@@ -1,0 +1,2 @@
+# Python tools used by the catalog scripts (npm run tools:install). Renovate keeps this current.
+yt-dlp==2026.8.19
