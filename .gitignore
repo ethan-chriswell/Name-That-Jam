@@ -4,3 +4,6 @@ npm-debug.log*
 *.db-wal
 *.db-shm
 .tools/
+data/songs.db
+data/songs.db-*
+data/catalog-audit.json

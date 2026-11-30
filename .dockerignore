@@ -4,6 +4,9 @@ README.md
 docker-compose.yml
 node_modules
 npm-debug.log*
-*.db-wal
-*.db-shm
 .tools
+requirements.txt
+data/songs.db
+data/songs.db-*
+data/catalog-audit.json
+test

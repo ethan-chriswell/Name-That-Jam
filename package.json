@@ -5,13 +5,21 @@
   "description": "A phone-friendly multiplayer music trivia game",
   "main": "server.js",
   "scripts": {
+    "prestart": "npm run --silent db:build",
     "start": "node server.js",
+    "predev": "npm run --silent db:build",
     "dev": "node --watch server.js",
+    "pretest": "npm run --silent db:build",
+    "test": "node --test",
     "db:build": "node scripts/build-database.js",
-    "db:enrich-years": "node scripts/enrich-release-years.js",
-    "db:import-additions": "node scripts/import-song-additions.js",
-    "db:import-difficulty-additions": "node scripts/import-difficulty-additions.js",
-    "test": "node --test"
+    "catalog:add": "node scripts/add-songs.js",
+    "catalog:check": "node scripts/check-videos.js",
+    "catalog:discover": "node scripts/discover-songs.js",
+    "catalog:years": "node scripts/enrich-release-years.js",
+    "catalog:audit": "node scripts/audit-catalog.js",
+    "tools:install": "python3 -m pip install --quiet --upgrade --target .tools -r requirements.txt",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "engines": {
     "node": ">=20"
@@ -23,6 +31,7 @@
     "socket.io": "^4.8.1"
   },
   "devDependencies": {
+    "prettier": "3.9.10",
     "socket.io-client": "^4.8.3"
   }
 }

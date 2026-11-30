@@ -1,0 +1,4 @@
+/data/
+/.tools/
+/.claude/settings.local.json
+/package-lock.json
